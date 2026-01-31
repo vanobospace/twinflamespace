@@ -1,10 +1,8 @@
 @extends('layouts.app')
 
 @section('links')
-    {{--    <script src="//cdn.tinymce.com/4/tinymce.min.js"></script>--}}
-
-    <script src="https://cdn.tiny.cloud/1/gipcnh8e6o78g3snufn5tcedfc7lyk0ao4lmip7vpy4awt84/tinymce/5/tinymce.min.js"
-            referrerpolicy="origin"></script>
+    {{-- TinyMCE self-hosted (no API key required) --}}
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <script src="https://unpkg.com/gijgo@1.9.11/js/gijgo.min.js" type="text/javascript"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.2/min/dropzone.min.js"

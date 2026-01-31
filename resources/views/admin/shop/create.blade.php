@@ -2,22 +2,21 @@
 
 @section('links')
     <link type="text/css" media="all"
-          href="{{ asset('front/shop/content/cache/autoptimize/css/autoptimize_a989be0b72b4f3a0a23ac13a7d6f6123.css') }}"
-          rel="stylesheet">
+        href="{{ asset('front/shop/content/cache/autoptimize/css/autoptimize_a989be0b72b4f3a0a23ac13a7d6f6123.css') }}"
+        rel="stylesheet">
     <link type="text/css" media="only screen and (max-width: 768px)"
-          href="{{ asset('front/shop/content/cache/autoptimize/css/autoptimize_dcb2de333eec7ab4ae31385ed8d6a393.css') }}"
-          rel="stylesheet">
+        href="{{ asset('front/shop/content/cache/autoptimize/css/autoptimize_dcb2de333eec7ab4ae31385ed8d6a393.css') }}"
+        rel="stylesheet">
     <script src="{{asset('front/js/jquery-3.3.1.min.js')}}"></script>
 
-    <script src="https://cdn.tiny.cloud/1/gipcnh8e6o78g3snufn5tcedfc7lyk0ao4lmip7vpy4awt84/tinymce/5/tinymce.min.js"
-            referrerpolicy="origin"></script>
+    {{-- TinyMCE self-hosted (no API key required) --}}
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
     <script src="https://unpkg.com/gijgo@1.9.11/js/gijgo.min.js" type="text/javascript"></script>
 
-    <link href="https://unpkg.com/gijgo@1.9.11/css/gijgo.min.css" rel="stylesheet" type="text/css"/>
+    <link href="https://unpkg.com/gijgo@1.9.11/css/gijgo.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
-    <div class="eskimo-page-title"
-         style="margin-right: -60px; padding-right: 60px; opacity: 1;">
+    <div class="eskimo-page-title" style="margin-right: -60px; padding-right: 60px; opacity: 1;">
         <h1 class="no-border">Добавить новый товар</h1>
     </div>
     <div class="eskimo-page-content">
@@ -32,36 +31,32 @@
                     </a>
                     <div class="eskimo-post-format-gallery eskimo-bg-loader">
                         <div id="eskimo-gallery-slider" class="hide-on-load">
-                            @if(count($images)==0)
+                            @if(count($images) == 0)
                                 <div class="woo-lightbox"
-                                     data-featherlight="https://twinflame.space/front/shop/content/uploads/2018/05/product6.jpeg"
-                                     data-thumbnail="https://twinflame.space/front/shop/content/uploads/2018/05/product6-100x100.jpeg">
+                                    data-featherlight="https://twinflame.space/front/shop/content/uploads/2018/05/product6.jpeg"
+                                    data-thumbnail="https://twinflame.space/front/shop/content/uploads/2018/05/product6-100x100.jpeg">
                                     <div class="eskimo-zoom-icon"><i class="fa fa-expand"></i></div>
-                                    <img
-                                        src="https://twinflame.space/front/shop/content/uploads/2018/05/product6.jpeg"
+                                    <img src="https://twinflame.space/front/shop/content/uploads/2018/05/product6.jpeg"
                                         alt="The Anonymous Devotion">
                                 </div>
                                 <div class="woo-lightbox"
-                                     data-featherlight="https://twinflame.space/front/shop/content/uploads/2018/05/product2.jpeg"
-                                     data-thumbnail="https://twinflame.space/front/shop/content/uploads/2018/05/product2-150x150.jpeg">
+                                    data-featherlight="https://twinflame.space/front/shop/content/uploads/2018/05/product2.jpeg"
+                                    data-thumbnail="https://twinflame.space/front/shop/content/uploads/2018/05/product2-150x150.jpeg">
                                     <div class="eskimo-zoom-icon"><i class="fa fa-expand"></i></div>
-                                    <img
-                                        src="https://twinflame.space/front/shop/content/uploads/2018/05/product2.jpeg"
+                                    <img src="https://twinflame.space/front/shop/content/uploads/2018/05/product2.jpeg"
                                         alt="The Anonymous Devotion">
                                 </div>
                                 <div class="woo-lightbox"
-                                     data-featherlight="https://twinflame.space/front/shop/content/uploads/2018/05/product5.jpeg"
-                                     data-thumbnail="https://twinflame.space/front/shop/content/uploads/2018/05/product5-150x150.jpeg">
+                                    data-featherlight="https://twinflame.space/front/shop/content/uploads/2018/05/product5.jpeg"
+                                    data-thumbnail="https://twinflame.space/front/shop/content/uploads/2018/05/product5-150x150.jpeg">
                                     <div class="eskimo-zoom-icon"><i class="fa fa-expand"></i></div>
-                                    <img
-                                        src="https://twinflame.space/front/shop/content/uploads/2018/05/product5.jpeg"
+                                    <img src="https://twinflame.space/front/shop/content/uploads/2018/05/product5.jpeg"
                                         alt="The Anonymous Devotion">
                                 </div>
                             @else
                                 @foreach($images as $image)
-                                    <div class="woo-lightbox"
-                                         data-featherlight="{{$image->image}}"
-                                         data-thumbnail="{{$image->thumbnail}}">
+                                    <div class="woo-lightbox" data-featherlight="{{$image->image}}"
+                                        data-thumbnail="{{$image->thumbnail}}">
                                         <div class="eskimo-zoom-icon"><i class="fa fa-expand"></i></div>
                                         <img src="{{$image->image}}" alt="The Anonymous Devotion">
                                     </div>
@@ -74,11 +69,10 @@
                         <div class="product_meta">
                             <label for="categories">Категории товара: &nbsp; </label>
                             @foreach($categories as $category)
-                                <input type="checkbox" name="categories[]" value="{{ $category->id }}"><span
-                                    class="tagged_as">
-                             {{ $category->title }}             <i class="fa fa-tag">
-                                        </i>
-                        </span>
+                                <input type="checkbox" name="categories[]" value="{{ $category->id }}"><span class="tagged_as">
+                                    {{ $category->title }} <i class="fa fa-tag">
+                                    </i>
+                                </span>
                             @endforeach
                         </div>
                     </div>
@@ -87,22 +81,22 @@
                     <div class="summary entry-summary">
 
                         <label for="title">Название</label>
-                        <input type="text" id="title" name="title" class="form-control"
-                               placeholder="Название" value="{{ old('title') }}">
+                        <input type="text" id="title" name="title" class="form-control" placeholder="Название"
+                            value="{{ old('title') }}">
 
                         <p class="price">
 
-{{--                            <del>--}}
+                            {{-- <del>--}}
                                 <label for="price">Основная цена</label>
                                 <input type="number" id="price" name="price" class="form-control"
-                                       placeholder="Основная цена" value="{{ old('price') }}">
-{{--                            </del>--}}
+                                    placeholder="Основная цена" value="{{ old('price') }}">
+                                {{-- </del>--}}
                             <ins><label for="sale_price">Цена со скидкой</label>
                                 <input type="number" id="sale_price" name="sale_price" class="form-control"
-                                       placeholder="Цена со скидкой если есть" value="{{ old('sale_price') }}"></ins>
-{{--                            <label for="count">Количество товара</label>--}}
-{{--                            <input type="number" id="count" name="count" class="form-control"--}}
-{{--                                   placeholder="Количество товара" value="{{ old('count') }}">--}}
+                                    placeholder="Цена со скидкой если есть" value="{{ old('sale_price') }}"></ins>
+                            {{-- <label for="count">Количество товара</label>--}}
+                            {{-- <input type="number" id="count" name="count" class="form-control" --}} {{--
+                                placeholder="Количество товара" value="{{ old('count') }}">--}}
 
 
                         </p>
@@ -110,14 +104,12 @@
                         <div class="woocommerce-product-details__short-description">
                             <label for="short_description">Короткое описание</label>
                             <textarea rows="5" id="short_description" name="short_description"
-                                      class="form-control my-editor"
-                                      style="width: 100%">{{ old('short_description') }}</textarea>
+                                class="form-control my-editor" style="width: 100%">{{ old('short_description') }}</textarea>
                         </div>
 
 
                         <div class="product_meta">
-                            <input type="checkbox"  name="stock" id="stock" class="form-group"
-                                   value='1'>
+                            <input type="checkbox" name="stock" id="stock" class="form-group" value='1'>
                             <label for="stock" class="badge-danger"> &nbsp; Stock (Товар продан) </label>
                         </div>
                     </div>
@@ -126,20 +118,18 @@
             </div>
             <div class="eskimo-woo-tabs">
                 <ul class="nav nav-tabs">
-                    <li class="nav-item" id="tab-title-description"><a href="#tab-description"
-                                                                       class="nav-link active" aria-expanded="true"
-                                                                       data-toggle="tab">Описание</a></li>
+                    <li class="nav-item" id="tab-title-description"><a href="#tab-description" class="nav-link active"
+                            aria-expanded="true" data-toggle="tab">Описание</a></li>
                     <li class="nav-item" id="tab-title-reviews"><a href="#tab-reviews" class="nav-link "
-                                                                   aria-expanded="false" data-toggle="tab">CEO</a>
+                            aria-expanded="false" data-toggle="tab">CEO</a>
                     </li>
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade active show" id="tab-description" aria-expanded="true">
 
                         <label for="content">Описание</label>
-                        <textarea rows="20" id="description" name="description"
-                                  class="form-control my-editor"
-                                  style="width: 100%">{{ old('description') }}</textarea>
+                        <textarea rows="20" id="description" name="description" class="form-control my-editor"
+                            style="width: 100%">{{ old('description') }}</textarea>
                     </div>
                     <div class="tab-pane fade " id="tab-reviews" aria-expanded="false">
                         <div id="reviews" class="woocommerce-Reviews">
@@ -147,8 +137,8 @@
                                 <div class="input-group-prepend">
                                     <button class="btn btn-outline-default " type="button">Seo_Title</button>
                                 </div>
-                                <input type="text" value="{{ old('seo_title') }}" name="seo_title"
-                                       class="form-control" placeholder="Seo_Title">
+                                <input type="text" value="{{ old('seo_title') }}" name="seo_title" class="form-control"
+                                    placeholder="Seo_Title">
 
                             </div>
                             <div class="input-group col-lg-12">
@@ -156,8 +146,7 @@
                                     <button class="btn btn-outline-default " type="button">Seo_Description</button>
                                 </div>
                                 <input type="text" class="form-control" value="{{ old('seo_description') }}"
-                                       name="seo_description"
-                                       placeholder="Seo_Description">
+                                    name="seo_description" placeholder="Seo_Description">
 
                             </div>
                             <div class="input-group col-lg-12">
@@ -165,8 +154,7 @@
                                     <button class="btn btn-outline-default " type="button">Seo_Keywords</button>
                                 </div>
                                 <input type="text" class="form-control" name="seo_keywords"
-                                       value="{{ old('seo_keywords') }}"
-                                       placeholder="Seo_Keywords">
+                                    value="{{ old('seo_keywords') }}" placeholder="Seo_Keywords">
                             </div>
 
 
@@ -205,7 +193,7 @@
                 console.log(options.type)
             }
 
-            lfm({type: 'image', prefix: '/laravel-filemanager'}, function (url) {
+            lfm({ type: 'image', prefix: '/laravel-filemanager' }, function (url) {
                 let endpoint = '/ajax/image-load';
                 $.ajax({
                     url: endpoint,
@@ -231,12 +219,9 @@
     <script>
         var editor_config = {
             selector: 'textarea',
-            plugins: 'a11ychecker advcode casechange export formatpainter linkchecker autolink lists checklist media mediaembed pageembed permanentpen powerpaste table advtable tinycomments tinymcespellchecker',
-            toolbar: 'a11ycheck addcomment showcomments casechange checklist code export formatpainter pageembed permanentpen table',
+            plugins: 'autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table help wordcount',
+            toolbar: 'undo redo | blocks | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | code',
             toolbar_mode: 'floating',
-            tinycomments_mode: 'embedded',
-            tinycomments_author: 'Author name',
-
         }
 
         tinymce.init(editor_config)

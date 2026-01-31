@@ -1,30 +1,28 @@
 @extends('layouts.app')
 @section('links')
-    <script src="https://cdn.tiny.cloud/1/gipcnh8e6o78g3snufn5tcedfc7lyk0ao4lmip7vpy4awt84/tinymce/5/tinymce.min.js"
-            referrerpolicy="origin"></script>
+    {{-- TinyMCE self-hosted (no API key required) --}}
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <script src="https://unpkg.com/gijgo@1.9.11/js/gijgo.min.js" type="text/javascript"></script>
-    <link href="https://unpkg.com/gijgo@1.9.11/css/gijgo.min.css" rel="stylesheet" type="text/css"/>
+    <link href="https://unpkg.com/gijgo@1.9.11/css/gijgo.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
-    <div class="eskimo-page-title"
-         style="margin-right: -60px; padding-right: 60px; opacity: 1;">
+    <div class="eskimo-page-title" style="margin-right: -60px; padding-right: 60px; opacity: 1;">
         <h1 class="no-border">Редактировать пост</h1>
     </div>
     <div class="eskimo-page-content">
         <div class="woocommerce">
             <div class="eskimo-add-border" id="">
                 <div class="eskimo-woo-login-wrapper">
-                    <form action="{{ route('posts.update',['post'=>$post]) }}" method="post">
+                    <form action="{{ route('posts.update', ['post' => $post]) }}" method="post">
                         @csrf
                         @method('PUT')
                         <div class="card-body">
                             <div class="row">
 
                                 @csrf
-                                <img id="image_admin" name="image" width="1200" height="600"
-                                     src="{{asset($post->image)}}"
-                                     onclick="imgPost()"/>
+                                <img id="image_admin" name="image" width="1200" height="600" src="{{asset($post->image)}}"
+                                    onclick="imgPost()" />
                                 <input id="thumbnail" name="thumbnail" hidden value="{{asset($post->thumbnail)}}">
                                 <input id="image" name="image" hidden value="{{asset($post->image)}}">
                             </div>
@@ -33,14 +31,12 @@
                                 <div class="form-group col-lg-12">
                                     <label for="title">Название</label>
                                     <input type="text" id="title" name="title" class="form-control"
-                                           value="{{ $post->title }}"
-                                           placeholder="Название">
+                                        value="{{ $post->title }}" placeholder="Название">
                                 </div>
                                 <div class="form-group col-lg-12">
                                     <label for="description">Описание</label>
                                     <input type="text" title="description" name="description" id="description"
-                                           class="form-control" value="{{ $post->description }}"
-                                           placeholder="Описание">
+                                        class="form-control" value="{{ $post->description }}" placeholder="Описание">
                                 </div>
                             </div>
                             <br>
@@ -48,21 +44,18 @@
                                 <div class="product_meta form-group">
                                     <label for="categories">Категории: </label>
                                     @foreach ($categories as $category)
-                                        <?php $flag=true   ?>
+                                        <?php    $flag = true   ?>
                                         @foreach ($post->categories as $post_category)
                                             @if ($category->id == $post_category->id)
-                                                <input type="checkbox" checked name="categories[]"
-                                                       value="{{ $category->id }}">
+                                                <input type="checkbox" checked name="categories[]" value="{{ $category->id }}">
                                                 <span class="tagged_as">{{ $category->title }}<i class="fa fa-tag"></i> </span>
-                                            <?php $flag=false   ?>
+                                                <?php            $flag = false   ?>
                                                 @break
                                             @endif
                                         @endforeach
                                         @if($flag)
-                                            <input type="checkbox" name="categories[]"
-                                                   value="{{ $category->id }}">
-                                            <span class="tagged_as">{{ $category->title }}<i
-                                                    class="fa fa-tag"></i> </span>
+                                            <input type="checkbox" name="categories[]" value="{{ $category->id }}">
+                                            <span class="tagged_as">{{ $category->title }}<i class="fa fa-tag"></i> </span>
                                         @endif
                                     @endforeach
                                 </div>
@@ -71,7 +64,7 @@
                             <div class="row">
                                 <label for="content">Контент</label>
                                 <textarea rows="20" id="content" name="content" class="form-control my-editor"
-                                          style="width: 100%">{{ $post->content }}</textarea>
+                                    style="width: 100%">{{ $post->content }}</textarea>
                             </div>
                             <hr>
 
@@ -81,22 +74,20 @@
 
                                     <label for="seo_title">Seo_Title</label>
                                     <input type="text" value="{{ $post->seo_title }}" id="seo_title" name="seo_title"
-                                           class="form-control" placeholder="Seo_Title">
+                                        class="form-control" placeholder="Seo_Title">
 
                                 </div>
                                 <div class="form-group col-lg-12">
                                     <label for="seo_description">Seo_Description</label>
                                     <input type="text" class="form-control" id="seo_description"
-                                           value="{{ $post->seo_description }}"
-                                           name="seo_description"
-                                           placeholder="Seo_Description">
+                                        value="{{ $post->seo_description }}" name="seo_description"
+                                        placeholder="Seo_Description">
 
                                 </div>
                                 <div class="form-group col-lg-12">
                                     <label for="seo_keywords">Seo_Keywords</label>
                                     <input type="text" class="form-control" id="seo_keywords" name="seo_keywords"
-                                           value="{{ $post->seo_keywords }}"
-                                           placeholder="Seo_Keywords">
+                                        value="{{ $post->seo_keywords }}" placeholder="Seo_Keywords">
                                 </div>
                             </div>
                             <hr>
@@ -122,7 +113,7 @@
                 window.open(route_prefix + '?type=' + options.type || 'file')
                 window.SetUrl = cb
             }
-            lfm({type: 'image', prefix: '/laravel-filemanager'}, function (url) {
+            lfm({ type: 'image', prefix: '/laravel-filemanager' }, function (url) {
                 document.getElementById('image_admin').src = url[0].url
                 document.getElementById('image').value = url[0].url
                 document.getElementById('thumbnail').value = url[0].thumb_url

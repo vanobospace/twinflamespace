@@ -47,7 +47,7 @@ class UpdateGoodRequest extends FormRequest
         if ($this->has('title'))
             $this->merge([
                 'title' => trim($this->title),
-                'url' => DataService::setUrlStatic($this->title)
+                'url' => DataService::setUrl($this->title)
             ]);
         if (!$this->has('stock'))
             $this->merge([
