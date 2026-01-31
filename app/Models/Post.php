@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasCategories;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
     use HasFactory;
+    use HasCategories;
 
     protected $guarded = ['id'];
 
@@ -23,7 +25,7 @@ class Post extends Model
 
     public function user()
     {
-        return $this->belongsTo('App\Models\User', 'author_id', 'id');
+        return $this->belongsTo(User::class, 'author_id', 'id');
     }
 
     public function thisCategories()
@@ -33,30 +35,25 @@ class Post extends Model
 
     public function categories()
     {
-        return $this->hasManyThrough(Category::class, PostCategory::class,
-            'post_id', 'id', 'id', 'category_id');
+        return $this->hasManyThrough(
+            Category::class,
+            PostCategory::class,
+            'post_id',
+            'id',
+            'id',
+            'category_id'
+        );
     }
 
-    public function storePostCategories($categories)
+    // HasCategories trait implementation
+    protected function getCategoryPivotModel(): string
     {
-        foreach ($categories as $category) {
-            PostCategory::create([
-                'category_id' => $category,
-                'post_id' => $this->id
-            ]);
-        }
+        return PostCategory::class;
     }
 
-    public function updatePostCategories($categories)
+    protected function getCategoryForeignKey(): string
     {
-        if (!is_null($categories)) {
-            PostCategory::where('post_id', $this->id)->delete();
-            foreach ($categories as $category) {
-                PostCategory::create([
-                    'category_id' => $category,
-                    'post_id' => $this->id
-                ]);
-            }
-        }
+        return 'post_id';
     }
 }
+

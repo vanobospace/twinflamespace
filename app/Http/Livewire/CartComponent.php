@@ -13,9 +13,11 @@ class CartComponent extends Component
     public $subtotal;
     public $undoItem;
     public $guestOrder;
+
     protected $rules = [
         'cart.*.quantity' => 'required|integer|min:1|max:20',
     ];
+
     protected $listeners = [
         'noOrder' => 'backToCart'
     ];
@@ -25,47 +27,30 @@ class CartComponent extends Component
         $this->undoItem = null;
         $this->isOrder = false;
         $this->guestOrder = false;
-        $this->subtotal = 0;
+        
         $cartService->updateCartSession();
         $this->cart = $cartService->getCart();
+        $this->subtotal = $cartService->getTotal();
+        
         foreach ($this->cart as $item) {
             if ($item->status == 'order') {
                 $this->isOrder = true;
             }
-            $this->subtotal += ($item->quantity * ($item->good->sale_price ?? $item->good->price));
         }
     }
 
-    public function updated()
+    public function updated(CartService $cartService)
     {
         foreach ($this->cart as $item) {
             if (is_null($item->quantity) || $item->quantity < 1 || $item->quantity > 100) {
                 $item->quantity = 1;
-            } else {
-                $item->save();
             }
+            $item->save();
         }
-        $this->updateCartSession();
-        $this->updateCartTotalSum();
+        
+        $cartService->syncSessionFromDatabase();
+        $this->subtotal = $cartService->getTotal();
         $this->emit('cartIconQuantity');
-    }
-
-    private function updateCartSession()
-    {
-        session()->forget('cart');
-        for ($i = 0; $i < count($this->cart); $i++) {
-            for ($j = 0; $j < $this->cart[$i]->quantity; $j++) {
-                session()->push('cart.goods.' . $this->cart[$i]->good->id, $this->cart[$i]->good->id);
-            }
-        }
-    }
-
-    private function updateCartTotalSum()
-    {
-        $this->subtotal = 0;
-        foreach ($this->cart as $item) {
-            $this->subtotal += ($item->quantity * ($item->good->sale_price ?? $item->good->price));
-        }
     }
 
     public function undoMove(CartService $cartService, $item)
@@ -73,20 +58,20 @@ class CartComponent extends Component
         Cart::withTrashed()->find($item['id'])->restore();
         $this->undoItem = null;
         $this->cart = $cartService->getCart();
-        $this->updateCartSession();
-        $this->updateCartTotalSum();
+        $cartService->syncSessionFromDatabase();
+        $this->subtotal = $cartService->getTotal();
         $this->emit('cartIconQuantity');
         $this->emit('alert', ['type' => 'info', 'message' => 'Снова в корзине!']);
     }
 
     public function deleteItem(CartService $cartService, Cart $item)
     {
-        $item_id = $item->id;
+        $itemId = $item->id;
         $item->delete();
-        $this->undoItem = Cart::withTrashed()->find($item_id);
+        $this->undoItem = Cart::withTrashed()->find($itemId);
         $this->cart = $cartService->getCart();
-        $this->updateCartSession();
-        $this->updateCartTotalSum();
+        $cartService->syncSessionFromDatabase();
+        $this->subtotal = $cartService->getTotal();
         $this->emit('cartIconQuantity');
         $this->emit('alert', ['type' => 'info', 'message' => 'Удален из корзины!']);
     }
@@ -103,6 +88,7 @@ class CartComponent extends Component
 
     public function backToCart()
     {
-        $this->isOrder = true;
+        $this->isOrder = false;
     }
 }
+

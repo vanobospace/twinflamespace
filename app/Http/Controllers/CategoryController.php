@@ -21,13 +21,14 @@ class CategoryController extends Controller
     }
 
 
-    public function store(Request $request, DataService $dataService)
+    public function store(Request $request)
     {
         $request->validate([
             'title' => 'required|unique:categories|max:255',
         ]);
-        if (is_null($request['url']))
-            $request['url'] = $dataService->setUrl($request['title']);
+        if (is_null($request['url'])) {
+            $request['url'] = DataService::setUrl($request['title']);
+        }
         Category::create($request->all());
         return redirect()->action([CategoryController::class, 'index'])->with('status', 'Категоря создана');
     }
@@ -50,13 +51,14 @@ class CategoryController extends Controller
     }
 
 
-    public function update(Request $request, Category $category, DataService $dataService)
+    public function update(Request $request, Category $category)
     {
         $request->validate([
             'title' => 'required|max:255',
         ]);
-        if (is_null($category['url']))
-            $request['url'] = $dataService->setUrl($request['title']);
+        if (is_null($category['url'])) {
+            $request['url'] = DataService::setUrl($request['title']);
+        }
         $category->update($request->all());
         return redirect()->action([CategoryController::class, 'index'])->with('status', 'Категория обновлена');
     }

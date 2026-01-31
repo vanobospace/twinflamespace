@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasCategories;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,6 +11,7 @@ class Good extends Model
 {
     use HasFactory;
     use SoftDeletes;
+    use HasCategories;
 
     protected $dates = ['deleted_at'];
     protected $guarded = ['id'];
@@ -36,31 +38,25 @@ class Good extends Model
 
     public function categories()
     {
-        return $this->hasManyThrough(Category::class, GoodCategory::class,
-            'good_id', 'id', 'id', 'category_id');
+        return $this->hasManyThrough(
+            Category::class,
+            GoodCategory::class,
+            'good_id',
+            'id',
+            'id',
+            'category_id'
+        );
     }
 
-    public function storeGoodCategories($categories)
+    // HasCategories trait implementation
+    protected function getCategoryPivotModel(): string
     {
-        foreach ($categories as $category) {
-            GoodCategory::create([
-                'category_id' => $category,
-                'good_id' => $this->id
-            ]);
-        }
+        return GoodCategory::class;
     }
 
-    public function updateGoodCategories($categories)
+    protected function getCategoryForeignKey(): string
     {
-        if (!is_null($categories)) {
-            GoodCategory::where('good_id', $this->id)->delete();
-            foreach ($categories as $category) {
-                GoodCategory::create([
-                    'category_id' => $category,
-                    'good_id' => $this->id
-                ]);
-            }
-        }
+        return 'good_id';
     }
 
     public function storeGoodImages()
@@ -87,3 +83,4 @@ class Good extends Model
         }
     }
 }
+

@@ -33,7 +33,7 @@ class PostController extends Controller
         ]);
         $request = $dataService->requestToDb($request);
         $post = Post::create($request->all());
-        $post->storePostCategories($request->categories);
+        $post->syncCategories($request->categories);
         $nv = new NumberView();
         $nv->item()->associate($post)->save();
         return redirect()->action([MainController::class, 'main'])->with('status', 'Пост создан');
@@ -72,7 +72,7 @@ class PostController extends Controller
         ]);
         $request = $dataService->requestToDb($request, $post);
         $post->update($request->all());
-        $post->updatePostCategories($request->categories);
+        $post->syncCategories($request->categories);
         return redirect()->action([MainController::class, 'main'])->with('status', 'Пост обновлен');
     }
 

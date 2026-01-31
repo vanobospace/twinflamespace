@@ -32,7 +32,7 @@ class GoodController extends Controller
     public function store(StoreGoodRequest $request)
     {
         $good = Good::create($request->validated());
-        $good->storeGoodCategories($request->categories);
+        $good->syncCategories($request->categories);
         $good->storeGoodImages();
         $nv = new NumberView();
         $nv->item()->associate($good)->save();
@@ -61,7 +61,7 @@ class GoodController extends Controller
     public function update(UpdateGoodRequest $request, Good $good)
     {
         $good->update($request->validated());
-        $good->updateGoodCategories($request->categories);
+        $good->syncCategories($request->categories);
         return Redirect::route('good.show', ['url' => $good->url])->with('status', 'Товар обновлен');
     }
 

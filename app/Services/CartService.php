@@ -2,54 +2,97 @@
 
 namespace App\Services;
 
-
 use App\Models\Cart;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class CartService
 {
-    public function getCart()
+    /**
+     * Получить корзину текущего пользователя или гостя
+     */
+    public function getCart(): Collection
     {
         return Cart::with(['good', 'user'])
-            ->orWhere('user_id', Auth::id())->where('status', 1)
-            ->orWhere('session_id', session()->getId())->where('status', 1)
+            ->where('status', 1)
+            ->where(function ($query) {
+                $query->where('user_id', Auth::id())
+                    ->orWhere('session_id', session()->getId());
+            })
             ->get();
     }
 
-    public function updateCartSession()
+    /**
+     * Синхронизировать корзину сессии с БД
+     */
+    public function updateCartSession(): void
     {
-        $session_cart = session()->get('cart.goods');
-        if (!is_null($session_cart)) {
-            foreach ($session_cart as $id => $item) {
-                Cart::updateOrCreate(['good_id' => $id, 'status' => 'shop', 'order_id' => null], [
-                    'user_id' => Auth::id(),
-                    'good_id' => $id,
-                    'quantity' => count($item),
-                    'session_id' => session()->getId(),
-                ]);
+        $sessionCart = session()->get('cart.goods');
+        
+        if (!is_null($sessionCart)) {
+            foreach ($sessionCart as $goodId => $items) {
+                Cart::updateOrCreate(
+                    ['good_id' => $goodId, 'status' => 1, 'order_id' => null],
+                    [
+                        'user_id' => Auth::id(),
+                        'good_id' => $goodId,
+                        'quantity' => count($items),
+                        'session_id' => session()->getId(),
+                    ]
+                );
             }
         }
-        $cart = Cart::with(['good', 'user'])
-            ->orWhere('user_id', Auth::id())->where('status', 1)
-            ->orWhere('session_id', session()->getId())->where('status', 1)
-            ->get();
+
+        // Синхронизируем сессию с БД
+        $this->syncSessionFromDatabase();
+    }
+
+    /**
+     * Синхронизировать сессию из БД
+     */
+    public function syncSessionFromDatabase(): void
+    {
+        $cart = $this->getCart();
+        
         session()->forget('cart');
-        for ($i = 0; $i < count($cart); $i++) {
-            for ($j = 0; $j < $cart[$i]->quantity; $j++) {
-                session()->push('cart.goods.' . $cart[$i]->good->id, $cart[$i]->good->id);
+        
+        foreach ($cart as $item) {
+            for ($i = 0; $i < $item->quantity; $i++) {
+                session()->push('cart.goods.' . $item->good->id, $item->good->id);
             }
         }
     }
 
-    public function getQuantity()
+    /**
+     * Получить общее количество товаров в корзине
+     */
+    public function getQuantity(): int
     {
         $quantity = 0;
         $goods = session()->get('cart.goods');
+        
         if (!is_null($goods)) {
-            foreach ($goods as $item) {
-                $quantity += count($item);
+            foreach ($goods as $items) {
+                $quantity += count($items);
             }
         }
+        
         return $quantity;
     }
+
+    /**
+     * Посчитать сумму корзины
+     */
+    public function getTotal(): float
+    {
+        $total = 0;
+        
+        foreach ($this->getCart() as $item) {
+            $price = $item->good->sale_price ?? $item->good->price;
+            $total += $item->quantity * $price;
+        }
+        
+        return $total;
+    }
 }
+
